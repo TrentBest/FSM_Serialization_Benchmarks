@@ -7,6 +7,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.txt)
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/workflows/sith-policy.yml)
+
+**[Enter the Serialization Evidence Vault](https://trentbest.github.io/FSM_Serialization_Benchmarks/)** — explore the recorded controlled round-trip comparison through an interactive instrumentation console.
+
+The Pages experience presents historical evidence only; the benchmark workflow and raw artifacts remain authoritative for new measurements.
 This repository is the reproducible performance-evidence harness for `TheSingularityWorkshop.FSM_Serialization`. It measures named operations, preserves raw results, and grows from primitive stream costs toward real format-owned FSM workloads.
 
 This README follows the Workshop's shared [Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/master/DOCUMENTATION_STANDARD.md), while keeping this repository's purpose and implementation authoritative.
