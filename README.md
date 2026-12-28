@@ -48,10 +48,10 @@ dotnet run --configuration Release
 ```
 
 The intended automated design separates two lanes:
-- **Published-package baseline:** pinned to `TheSingularityWorkshop.FSM_Serialization` NuGet `0.1.0-alpha.2` for historical consumer comparisons.
+- **Published-package baseline:** pinned to the currently published `TheSingularityWorkshop.FSM_Serialization` NuGet `1.0.0`. The earlier `0.1.0-alpha.2` comparisons remain historical evidence in [HISTORICAL_ALPHA2_RESULTS.md](docs/HISTORICAL_ALPHA2_RESULTS.md).
 - **Development-source lane:** tests the source repository first, then builds and benchmarks a direct project reference at the requested full source SHA (or configured development ref).
 
-**Verified CI status (2026-10-29):** the `.github/workflows/benchmark.yml` on `development` passed the exact-source run [#40792971412](https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/runs/40792971412). The run restored, built, and tested FSM_Serialization at source SHA `da730f0e33239c6031e44fdcc5ee350ac57b385d`, built the benchmark harness at `3d66e9aa673ad7abe33d2abbcc18a9f4c88feadb` against that source, ran the 44-case Dry correctness-gated smoke, and collected five independent baseline and five candidate launches for each of four `SER-RT-001 | BinarySerializable_RoundTrip` parameter sizes. CiAi compared the pinned NuGet `0.1.0-alpha.2` package against exact source; all four real workloads returned `passed` under the 5% median-regression tolerance:
+**Historical alpha.2 comparison (2026-10-29):** the `.github/workflows/benchmark.yml` on `development` passed the exact-source run [#40792971412](https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/runs/40792971412). The run restored, built, and tested FSM_Serialization at source SHA `da730f0e33239c6031e44fdcc5ee350ac57b385d`, built the benchmark harness at `3d66e9aa673ad7abe33d2abbcc18a9f4c88feadb` against that source, ran the 44-case Dry correctness-gated smoke, and collected five independent baseline and five candidate launches for each of four `SER-RT-001 | BinarySerializable_RoundTrip` parameter sizes. CiAi compared the pinned NuGet `0.1.0-alpha.2` package against exact source; all four real workloads returned `passed` under the 5% median-regression tolerance:
 
 | Size (bytes) | Published-package median | Exact-source median | Change | CiAi |
 |---:|---:|---:|---:|---|
@@ -78,12 +78,12 @@ A successful workflow proves that the configured cases ran and reports were reta
 
 ## 🟪 05 Readiness and next work
 
-**Harness readiness: provisional; not a package release verdict.** Four per-size controlled comparisons and CiAi policy outcomes are verified in [run #40792971412](https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/runs/40792971412), each with five baseline and five candidate launches. The deterministic regression fixture also passed. The living evidence-flow diagram remains conceptual documentation, not a live dashboard; broader workload-family coverage and independent repeat runs remain outstanding.
+**Harness readiness: provisional; not a package release verdict.** The earlier four per-size controlled comparisons against alpha.2 and their CiAi outcomes are historical evidence in [run #40792971412](https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/runs/40792971412), each with five baseline and five candidate launches. The current workflow now pins the published `1.0.0` package and runs the output-buffer and integer strategy families as measured BenchmarkDotNet workloads in addition to the correctness-gated smoke. The new run must complete and retain reports before those families are considered measured. The living evidence-flow diagram remains conceptual documentation, not a live dashboard; broader workload-family coverage and independent repeat runs remain outstanding.
 
 Outstanding work includes:
 - Repeat the four-size controlled comparison on a later run to understand run-to-run noise, then extend the same per-parameter evidence pattern to additional workload families. Keep at least five valid samples per side and preserve package version explicitly in provenance.
 - Run the new setup-time byte-for-byte round-trip validation under BenchmarkDotNet; the code change is committed but still needs an actual current-branch build/run.
-- Run the reconciled output-buffer (`SER-BUF-001..005`) and integer (`SER-INT-001..004`) families on `development`, retain reports, and compare only equivalent operations under recorded conditions.
+- Review the newly measured output-buffer (`SER-BUF-001..005`) and integer (`SER-INT-001..004`) reports after the current workflow completes; compare only equivalent operations under recorded conditions and repeat promising candidates.
 - Extend integer coverage with signed zigzag and complete encode/decode round-trip cases after the current families have been measured and reviewed.
 - Add string, reference/table, layout/sizing, and concrete FSM definition workloads after the relevant format contract exists.
 - Add fair adapters for mature serializer comparisons with equivalent semantics and explicit setup/allocation costs.
