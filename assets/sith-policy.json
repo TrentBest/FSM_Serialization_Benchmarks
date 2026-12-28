@@ -13,7 +13,7 @@
   ],
   "branch_count": 4,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-27T11:07:01Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/runs/52099244771",
-  "triggering_commit": "2ef93020f84dbad224f2cd396058bafb4473c1d1"
+  "evaluated_at": "2026-12-28T12:59:24Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/runs/52299984123",
+  "triggering_commit": "d4f66793e08a6db98cb1efe981da6af74c8f7a3f"
 }
