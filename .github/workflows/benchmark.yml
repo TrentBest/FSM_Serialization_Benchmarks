@@ -109,6 +109,21 @@ jobs:
           dotnet run --project "FSM_Serialization_Benchmarks.csproj" --configuration Release --no-build -p:UseSourceProject=true -- --filter "*BinarySerializable_RoundTrip*" "*ReadPreparedPayload*" "*SER_INT_*" "*SER_BUF_*" --job Dry --artifacts "../evidence/smoke-artifacts" 2>&1 | tee ../evidence/benchmark-smoke.log
           python3 ../benchmark/scripts/validate_benchmark_smoke.py --log ../evidence/benchmark-smoke.log --report-root ../evidence/smoke-artifacts
 
+      - name: Run measured output-buffer and integer strategy families
+        working-directory: benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf ../evidence/strategy-artifacts
+          mkdir -p ../evidence/strategy-artifacts
+          dotnet run --project "FSM_Serialization_Benchmarks.csproj" --configuration Release --no-build -p:UseSourceProject=true -- --filter "*SER_BUF_*" "*SER_INT_*" --artifacts "../evidence/strategy-artifacts" 2>&1 | tee ../evidence/strategy-benchmarks.log
+          if ! find ../evidence/strategy-artifacts -type f -name '*report.csv' -print -quit | grep -q .; then
+            echo "::error::Measured buffer/integer strategy run produced no BenchmarkDotNet CSV reports."
+            find ../evidence/strategy-artifacts -maxdepth 6 -type f -print || true
+            exit 1
+          fi
+
+
       - name: Collect controlled NuGet baseline and exact-source candidate measurements
         working-directory: benchmark
         shell: bash
@@ -249,7 +264,7 @@ jobs:
               "runId":int(os.environ["RUN_ID"]),
               "runAttempt":int(os.environ["RUN_ATTEMPT"]),
               "benchmarkLane":"published-package-vs-exact-source",
-              "baselinePackageVersion":"0.1.0-alpha.2",
+              "baselinePackageVersion":"1.0.0",
               "sourceTests":"passed","correctnessGate":"passed","benchmarkSmoke":"passed",
               "reportDirectory":"evidence/smoke-artifacts","reportCount":int(os.environ["REPORT_COUNT"]),
               "expectedBenchmarkCases":44,"performanceVerdict":"pending-policy-evaluation",
