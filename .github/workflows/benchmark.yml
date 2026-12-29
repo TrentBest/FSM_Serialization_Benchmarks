@@ -116,7 +116,7 @@ jobs:
           set -euo pipefail
           rm -rf ../evidence/strategy-artifacts
           mkdir -p ../evidence/strategy-artifacts
-          dotnet run --project "FSM_Serialization_Benchmarks.csproj" --configuration Release --no-build -p:UseSourceProject=true -- --filter "*SER_BUF_*" "*SER_INT_*" --artifacts "../evidence/strategy-artifacts" 2>&1 | tee ../evidence/strategy-benchmarks.log
+          dotnet run --project "FSM_Serialization_Benchmarks.csproj" --configuration Release --no-build -p:UseSourceProject=true -- --filter "*SER_BUF_*" "*SER_INT_*" "*ConstructWithData*" --artifacts "../evidence/strategy-artifacts" 2>&1 | tee ../evidence/strategy-benchmarks.log
           if ! find ../evidence/strategy-artifacts -type f -name '*report.csv' -print -quit | grep -q .; then
             echo "::error::Measured buffer/integer strategy run produced no BenchmarkDotNet CSV reports."
             find ../evidence/strategy-artifacts -maxdepth 6 -type f -print || true
