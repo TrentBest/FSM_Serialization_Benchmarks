@@ -153,6 +153,10 @@ public class ExistingDataConstructionBenchmarks : FSMSerializationBenchmarkBase
     [Benchmark(Description = "SER-DAT-002 | MemoryBinaryStream_CopyExistingData")]
     public MemoryBinaryStream MemoryBinaryStream_ConstructWithData()
         => new(Data);
+
+    [Benchmark(Description = "SER-DAT-003 | StreamBinaryStream_WrapExistingData")]
+    public StreamBinaryStream StreamBinaryStream_ConstructWithData()
+        => new(new MemoryStream(Data, writable: false));
 }
 
 public class ToArrayBenchmarks : FSMSerializationBenchmarkBase
