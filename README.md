@@ -28,6 +28,7 @@ BenchmarkDotNet cases have stable identities in the form `SER-<FAMILY>-<NNN>`. A
 Current measured families include:
 - Stream construction, read/write, materialization, positioning, and pack/unpack baselines are present on `development`.
 - Output-buffer strategies (`SER-BUF-001..005`) and primitive UInt32 encoding/decoding (`SER-INT-001..004`) are now present on `development`. Their inclusion is not evidence of a successful benchmark run until CI builds the harness and retains reports for these cases.
+- Existing-data construction now includes `SER-DAT-001..003`: direct read-only `MemoryStream` wrapping, the copying/expandable `MemoryBinaryStream(byte[])` path, and the no-copy read-only `StreamBinaryStream` adapter path. CI measures these alongside the buffer and integer strategies; results must be interpreted as different ownership/capability contracts, not interchangeable constructors.
 - Current workload parameters are 16, 1,024, 10,000, and 100,000 bytes.
 
 The catalog defines the exact contracts and caveats. These primitive cases do not establish the performance of an FSM definition codec that does not yet exist.
