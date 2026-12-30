@@ -53,6 +53,21 @@ This document follows the [Workshop Documentation Standard](https://github.com/T
 | `SER-INT-003` | `SER_INT_003_FixedWidthUInt32_Decode` | Decode the prepared fixed-width payload | Payload setup and correctness checks are outside timing |
 | `SER-INT-004` | `SER_INT_004_Uleb128UInt32_Decode` | Decode the prepared canonical ULEB128 payload | Payload setup and malformed-input checks are outside timing |
 
+## SER-DAT-001..003 measured construction evidence
+
+Run [#52423956100, strategy-artifacts](https://github.com/TrentBest/FSM_Serialization_Benchmarks/actions/runs/52423956100) measured the three existing-data construction cases on .NET 10.0.16 / BenchmarkDotNet 0.15.2 / Ubuntu 24.04.5 x64. The values below are the BenchmarkDotNet means from the retained CSV report (not medians from the separate CiAi round-trip comparison).
+
+| Existing payload (bytes) | SER-DAT-001 direct read-only MemoryStream | SER-DAT-002 copying MemoryBinaryStream | SER-DAT-003 read-only StreamBinaryStream adapter |
+|---:|---:|---:|---:|
+| 16 | 4.949 ns / 64 B | 18.212 ns / 368 B | 8.611 ns / 88 B |
+| 1,024 | 5.004 ns / 64 B | 37.368 ns / 1,136 B | 8.691 ns / 88 B |
+| 10,000 | 5.035 ns / 64 B | 215.922 ns / 10,112 B | 8.920 ns / 88 B |
+| 100,000 | 5.067 ns / 64 B | 42,779.773 ns / 100,133 B | 8.800 ns / 88 B |
+
+The adapter path has a stable 88 B construction allocation across these payload sizes: the payload itself is not copied. Relative to a bare read-only MemoryStream wrapper, the adapter adds about 3.6–3.9 ns and 24 B. Relative to the copying MemoryBinaryStream constructor, it avoids payload-proportional allocation and copy work. This supports using the adapter when the shared `IBinaryStream` abstraction is needed over existing read-only bytes; it does not show the adapter is faster than the raw MemoryStream, nor that the three constructors have interchangeable mutability/ownership semantics.
+
+The overall run's CiAi gate separately rejected `SER-RT-001` at Size=10,000 in the package-vs-source comparison. That is a distinct workload and does not invalidate or explain these SER-DAT measurements. See the run's raw artifact for the CSV and environment provenance. A repeat of the round-trip gate is pending; do not treat the overall workflow as passing until it completes.
+
 ## Parameters and correctness
 
 The shared fixture generates deterministic bytes with `Data[i] = (byte)(i * 31)`. The `SER-RT-001` case now validates correctness in a targeted `GlobalSetup` before timing: restored payload length and every byte must match the input, and the stream must have no unread/trailing bytes. The timed method returns the restored length as a low-cost completion signal; the byte comparison itself is intentionally outside the measured operation.
